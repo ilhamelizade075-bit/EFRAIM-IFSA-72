@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ƏFRAİM İFŞA — Şəkil & Video Platforması</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #1e1b4b, #0f172a 50%, #090d16 100%);
+      color: #f8fafc;
+      padding: 30px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      width: 350px;
+      height: 350px;
+      border-radius: 50%;
+      filter: blur(120px);
+      z-index: -1;
+      opacity: 0.45;
+    }
+    body::before {
+      background: #6366f1;
+      top: -80px;
+      left: -80px;
+    }
+    body::after {
+      background: #ec4899;
+      bottom: -80px;
+      right: -80px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 620px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #818cf8, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    .upload-card {
+      background: rgba(30, 41, 59, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      margin-bottom: 30px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 15px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #818cf8;
+    }
+
+    .file-drop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed rgba(129, 140, 248, 0.4);
+      border-radius: 14px;
+      padding: 22px;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.4);
+      transition: all 0.25s ease;
+      text-align: center;
+    }
+
+    .file-drop:hover {
+      border-color: #818cf8;
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    .file-drop span {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .file-drop small {
+      color: #64748b;
+      margin-top: 4px;
+      font-size: 0.8rem;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    #previewBox {
+      margin-top: 14px;
+      display: none;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    #previewBox img, #previewBox video {
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .btn-share {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-share:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    .btn-share:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #status {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #a5b4fc;
+    }
+
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .post-card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .post-header {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .post-time {
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-delete:hover {
+      background: #ef4444;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .post-media img, .post-media video {
+      width: 100%;
+      max-height: 500px;
+      object-fit: contain;
+      background: #050811;
+      display: block;
+    }
+
+    .post-caption {
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>ƏFRAİM İFŞA</h1>
+      <p>Şəkil və videolarını paylaş, hər kəs görsün</p>
+    </header>
+
+    <div class="upload-card">
+      <div class="input-group">
+        <input type="text" id="username" placeholder="Adınız (məs: Əli)" style="max-width: 160px;">
+        <input type="text" id="caption" placeholder="Nə paylaşmaq istəyirsiniz?">
+      </div>
+
+      <label class="file-drop" for="fileInput">
+        <span id="fileLabel">📁 Şəkil və ya Video seçmək üçün bura toxunun</span>
+        <small>MP4, WebM, JPG, PNG dəstəklənir</small>
+      </label>
+      <input type="file" id="fileInput" accept="image/*,video/*">
+
+      <div id="previewBox"></div>
+
+      <button class="btn-share" id="shareBtn">Paylaş</button>
+      <p id="status"></p>
+    </div>
+
+    <div class="feed" id="feed"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // Cloudinary ayarlarınız:
+    const CLOUDINARY_CLOUD_NAME = "f9hsxjpg";
+    // Cloudinary-də yaratdığınız Unsigned preset adını bura yazın (məs: "efraim_preset"):
+    const CLOUDINARY_UPLOAD_PRESET = "efraim_preset";
+
+    // Firebase ayarlarınız:
+    const firebaseConfig = {
+      apiKey: "AIzaSyDJhzbUmHt6kkvK1oMlvJcmKFrCrJCh59E",
+      authDomain: "efraimifsa072.firebaseapp.com",
+      projectId: "efraimifsa072",
+      storageBucket: "efraimifsa072.firebasestorage.app",
+      messagingSenderId: "753977185945",
+      appId: "1:753977185945:web:cd6a9c02e54ad1a7c1ca08",
+      measurementId: "G-H9F37L9ECM"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const fileInput = document.getElementById('fileInput');
+    const previewBox = document.getElementById('previewBox');
+    const fileLabel = document.getElementById('fileLabel');
+    const shareBtn = document.getElementById('shareBtn');
+    const status = document.getElementById('status');
+    const feed = document.getElementById('feed');
+
+    let selectedFile = null;
+
+    fileInput.addEventListener('change', (e) => {
+      selectedFile = e.target.files[0];
+      if (!selectedFile) return;
+
+      fileLabel.innerText = `✅ Seçildi: ${selectedFile.name}`;
+      const localUrl = URL.createObjectURL(selectedFile);
+      previewBox.style.display = 'block';
+
+      if (selectedFile.type.startsWith('video/')) {
+        previewBox.innerHTML = `<video src="${localUrl}" controls muted></video>`;
+      } else {
+        previewBox.innerHTML = `<img src="${localUrl}" alt="Önizləmə">`;
+      }
+    });
+
+    async function handleDelete(postId) {
+      if (!confirm("Bu paylaşımı silmək istədiyinizə əminsiniz?")) return;
+      try {
+        await deleteDoc(doc(db, "posts", postId));
+      } catch (err) {
+        console.error(err);
+        alert("Silinərkən xəta baş verdi!");
+      }
+    }
+
+    function renderPost(post, id) {
+      const initial = (post.author || "İ")[0].toUpperCase();
+      const timeStr = new Date(post.createdAt).toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' });
+      const mediaHtml = post.type === 'video'
+        ? `<video src="${post.url}" controls></video>`
+        : `<img src="${post.url}" alt="Paylaşım">`;
+
+      const card = document.createElement('div');
+      card.className = 'post-card';
+      card.innerHTML = `
+        <div class="post-header">
+          <div class="user-badge">
+            <div class="avatar">${initial}</div>
+            <span>${post.author || "Anonim"}</span>
+          </div>
+          <div class="post-actions">
+            <span class="post-time">${timeStr}</span>
+            <button class="btn-delete" title="Paylaşımı sil">🗑️ Sil</button>
+          </div>
+        </div>
+        <div class="post-media">${mediaHtml}</div>
+        ${post.caption ? `<div class="post-caption">${post.caption}</div>` : ''}
+      `;
+
+      card.querySelector('.btn-delete').addEventListener('click', () => handleDelete(id));
+      return card;
+    }
+
+    // Real vaxtda bütün paylaşımları dinlə
+    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      feed.innerHTML = '';
+      snapshot.forEach(docSnap => feed.appendChild(renderPost(docSnap.data(), docSnap.id)));
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      if (!selectedFile) {
+        status.innerText = "⚠️ Zəhmət olmasa əvvəlcə şəkil və ya video seçin!";
+        return;
+      }
+
+      const author = document.getElementById('username').value.trim() || "İstifadəçi";
+      const caption = document.getElementById('caption').value.trim();
+      const isVideo = selectedFile.type.startsWith('video/');
+
+      shareBtn.disabled = true;
+      status.innerText = "⏳ Yüklənir...";
+
+      try {
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (!data.secure_url) throw new Error(data.error?.message || "Cloudinary xətası");
+
+        await addDoc(collection(db, "posts"), {
+          author,
+          caption,
+          url: data.secure_url,
+          type: isVideo ? 'video' : 'image',
+          createdAt: Date.now()
+        });
+
+        status.innerText = "✅ Uğurla paylaşıldı!";
+        document.getElementById('caption').value = "";
+        fileInput.value = "";
+        selectedFile = null;
+        previewBox.style.display = 'none';
+        fileLabel.innerText = "📁 Şəkil və ya Video seçmək üçün bura toxunun";
+      } catch (err) {
+        console.error(err);
+        status.innerText = "❌ Xəta: " + err.message;
+      } finally {
+        shareBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
