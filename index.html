@@ -9,9 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="ƏFRAİM İFŞA">
   <title>ƏFRAİM İFŞA — Şəkil & Video Platforması</title>
 
-  <!-- Real PWA Manifest və İkon -->
   <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1042/1042339.png">
+  <link rel="apple-touch-icon" href="/logo.png">
 
   <style>
     * {
@@ -44,7 +43,6 @@
     body::before { background: #6366f1; top: -80px; left: -80px; }
     body::after { background: #ec4899; bottom: -80px; right: -80px; }
 
-    /* Yuxarı Naviqasiya Paneli */
     .top-bar {
       width: 100%;
       max-width: 680px;
@@ -414,7 +412,6 @@
 </head>
 <body>
 
-  <!-- Yuxarı Sağ Menyu: Proqram Yüklə & Google Giriş -->
   <div class="top-bar">
     <span class="brand-mini">ƏFRAİM İFŞA</span>
     <div class="top-actions">
@@ -491,7 +488,6 @@
     let currentUser = null;
     let latestSnapshot = null;
 
-    // --- Service Worker Qeydiyyatı (1 Kliklə PWA Quraşdırma üçün) ---
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW xətası:', err));
@@ -524,7 +520,6 @@
       }
     });
 
-    // --- Google Giriş / Çıxış ---
     const authArea = document.getElementById('authArea');
     const loginNotice = document.getElementById('loginNotice');
     const uploadForm = document.getElementById('uploadForm');
@@ -567,7 +562,6 @@
       if (latestSnapshot) renderFeed(latestSnapshot);
     });
 
-    // --- Fayl Seçimi və Paylaşım ---
     const fileInput = document.getElementById('fileInput');
     const previewBox = document.getElementById('previewBox');
     const fileLabel = document.getElementById('fileLabel');
