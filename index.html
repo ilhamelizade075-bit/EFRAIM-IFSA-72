@@ -269,10 +269,124 @@
     }
 
     .post-caption {
-      padding: 14px 18px;
+      padding: 14px 18px 8px 18px;
       font-size: 0.95rem;
       color: #e2e8f0;
       line-height: 1.45;
+    }
+
+    /* Bəyənmə və Şərh Paneli */
+    .interaction-bar {
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      margin-top: 6px;
+    }
+
+    .btn-like {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: 10px;
+      padding: 6px 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-like:hover {
+      background: rgba(244, 63, 94, 0.28);
+      transform: scale(1.04);
+    }
+
+    .btn-like.liked {
+      background: #e11d48;
+      color: #fff;
+      border-color: #e11d48;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.4);
+    }
+
+    .comment-count-badge {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    /* Şərhlər Bölməsi */
+    .comments-section {
+      padding: 12px 18px 16px 18px;
+      background: rgba(15, 23, 42, 0.35);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .comment-item {
+      background: rgba(30, 41, 59, 0.7);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.87rem;
+      line-height: 1.4;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .comment-author {
+      font-weight: 700;
+      color: #a5b4fc;
+      margin-right: 6px;
+    }
+
+    .comment-text {
+      color: #e2e8f0;
+      word-break: break-word;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .comment-input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .comment-input:focus {
+      border-color: #818cf8;
+    }
+
+    .btn-comment-send {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-comment-send:hover {
+      opacity: 0.9;
     }
   </style>
 </head>
@@ -307,14 +421,14 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import {
+      getFirestore, collection, addDoc, deleteDoc, doc,
+      updateDoc, increment, arrayUnion, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-    // Cloudinary ayarlarınız:
     const CLOUDINARY_CLOUD_NAME = "f9hsxjpg";
-    // Cloudinary-də yaratdığınız Unsigned preset adını bura yazın (məs: "efraim_preset"):
     const CLOUDINARY_UPLOAD_PRESET = "efraim_preset";
 
-    // Firebase ayarlarınız:
     const firebaseConfig = {
       apiKey: "AIzaSyDJhzbUmHt6kkvK1oMlvJcmKFrCrJCh59E",
       authDomain: "efraimifsa072.firebaseapp.com",
@@ -334,8 +448,37 @@
     const shareBtn = document.getElementById('shareBtn');
     const status = document.getElementById('status');
     const feed = document.getElementById('feed');
+    const usernameInput = document.getElementById('username');
+
+    // İstifadəçi adını yadda saxla ki, hər şərh yazanda təkrar yazmasın
+    if (localStorage.getItem('efraim_user')) {
+      usernameInput.value = localStorage.getItem('efraim_user');
+    }
+    usernameInput.addEventListener('input', () => {
+      localStorage.setItem('efraim_user', usernameInput.value);
+    });
 
     let selectedFile = null;
+
+    // Hansı postları bəyəndiyini brauzerdə yadda saxla
+    function getLikedPosts() {
+      return JSON.parse(localStorage.getItem('efraim_liked_posts') || '[]');
+    }
+    function setPostLiked(postId, liked) {
+      let list = getLikedPosts();
+      if (liked && !list.includes(postId)) list.push(postId);
+      if (!liked) list = list.filter(id => id !== postId);
+      localStorage.setItem('efraim_liked_posts', JSON.stringify(list));
+    }
+
+    // XSS təhlükəsizliyi üçün mətn təmizləmə
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     fileInput.addEventListener('change', (e) => {
       selectedFile = e.target.files[0];
@@ -362,6 +505,52 @@
       }
     }
 
+    // Bəyənmə (Like) funksiyası
+    async function handleLike(postId) {
+      const likedList = getLikedPosts();
+      const alreadyLiked = likedList.includes(postId);
+      const postRef = doc(db, "posts", postId);
+
+      try {
+        if (alreadyLiked) {
+          setPostLiked(postId, false);
+          await updateDoc(postRef, { likes: increment(-1) });
+        } else {
+          setPostLiked(postId, true);
+          await updateDoc(postRef, { likes: increment(1) });
+        }
+      } catch (err) {
+        console.error("Like xətası:", err);
+      }
+    }
+
+    // Şərh əlavə etmə funksiyası
+    async function handleAddComment(postId, inputEl) {
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      const author = usernameInput.value.trim() || "İstifadəçi";
+      inputEl.disabled = true;
+
+      try {
+        const postRef = doc(db, "posts", postId);
+        await updateDoc(postRef, {
+          comments: arrayUnion({
+            author,
+            text,
+            createdAt: Date.now()
+          })
+        });
+        inputEl.value = "";
+      } catch (err) {
+        console.error("Şərh xətası:", err);
+        alert("Şərh göndərilmədi!");
+      } finally {
+        inputEl.disabled = false;
+        inputEl.focus();
+      }
+    }
+
     function renderPost(post, id) {
       const initial = (post.author || "İ")[0].toUpperCase();
       const timeStr = new Date(post.createdAt).toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' });
@@ -369,13 +558,24 @@
         ? `<video src="${post.url}" controls></video>`
         : `<img src="${post.url}" alt="Paylaşım">`;
 
+      const likesCount = Math.max(0, post.likes || 0);
+      const isLiked = getLikedPosts().includes(id);
+      const comments = Array.isArray(post.comments) ? post.comments : [];
+
+      const commentsHtml = comments.map(c => `
+        <div class="comment-item">
+          <span class="comment-author">${escapeHtml(c.author)}:</span>
+          <span class="comment-text">${escapeHtml(c.text)}</span>
+        </div>
+      `).join('');
+
       const card = document.createElement('div');
       card.className = 'post-card';
       card.innerHTML = `
         <div class="post-header">
           <div class="user-badge">
-            <div class="avatar">${initial}</div>
-            <span>${post.author || "Anonim"}</span>
+            <div class="avatar">${escapeHtml(initial)}</div>
+            <span>${escapeHtml(post.author || "Anonim")}</span>
           </div>
           <div class="post-actions">
             <span class="post-time">${timeStr}</span>
@@ -383,14 +583,38 @@
           </div>
         </div>
         <div class="post-media">${mediaHtml}</div>
-        ${post.caption ? `<div class="post-caption">${post.caption}</div>` : ''}
+        ${post.caption ? `<div class="post-caption">${escapeHtml(post.caption)}</div>` : ''}
+
+        <div class="interaction-bar">
+          <button class="btn-like ${isLiked ? 'liked' : ''}">
+            ${isLiked ? '❤️' : '🤍'} <span>${likesCount}</span> Bəyən
+          </button>
+          <span class="comment-count-badge">💬 ${comments.length} şərh</span>
+        </div>
+
+        <div class="comments-section">
+          ${comments.length > 0 ? `<div class="comments-list">${commentsHtml}</div>` : ''}
+          <div class="comment-form">
+            <input type="text" class="comment-input" placeholder="Şərh yazın...">
+            <button class="btn-comment-send">Göndər</button>
+          </div>
+        </div>
       `;
 
       card.querySelector('.btn-delete').addEventListener('click', () => handleDelete(id));
+      card.querySelector('.btn-like').addEventListener('click', () => handleLike(id));
+
+      const commentInput = card.querySelector('.comment-input');
+      const sendBtn = card.querySelector('.btn-comment-send');
+      sendBtn.addEventListener('click', () => handleAddComment(id, commentInput));
+      commentInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleAddComment(id, commentInput);
+      });
+
       return card;
     }
 
-    // Real vaxtda bütün paylaşımları dinlə
+    // Real vaxtda bütün paylaşımları, bəyənmələri və şərhləri dinlə
     const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
       feed.innerHTML = '';
@@ -403,7 +627,7 @@
         return;
       }
 
-      const author = document.getElementById('username').value.trim() || "İstifadəçi";
+      const author = usernameInput.value.trim() || "İstifadəçi";
       const caption = document.getElementById('caption').value.trim();
       const isVideo = selectedFile.type.startsWith('video/');
 
@@ -427,6 +651,8 @@
           caption,
           url: data.secure_url,
           type: isVideo ? 'video' : 'image',
+          likes: 0,
+          comments: [],
           createdAt: Date.now()
         });
 
