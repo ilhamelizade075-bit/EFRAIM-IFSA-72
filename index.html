@@ -44,6 +44,69 @@
     body::before { background: #6366f1; top: -80px; left: -80px; }
     body::after { background: #ec4899; bottom: -80px; right: -80px; }
 
+    /* Canlı Admin Elan Lentası */
+    #liveBanner {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.4);
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* Canlı Admin Pop-up Pəncərəsi */
+    #livePopup {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .popup-box {
+      background: #1e293b;
+      border: 2px solid #f59e0b;
+      border-radius: 22px;
+      max-width: 420px;
+      width: 100%;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.65);
+      animation: fadeIn 0.25s ease;
+    }
+    .popup-box h3 {
+      color: #fbbf24;
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+    }
+    .popup-box p {
+      color: #f8fafc;
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      word-break: break-word;
+    }
+    .btn-popup-close {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: none;
+      padding: 10px 28px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
     .top-bar {
       width: 100%;
       max-width: 680px;
@@ -71,7 +134,24 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-admin {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      text-decoration: none;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
     }
 
     .btn-install {
@@ -413,9 +493,22 @@
 </head>
 <body>
 
+  <!-- Canlı Admin Elan Banneri və Pop-up -->
+  <div id="liveBanner"></div>
+
+  <div id="livePopup">
+    <div class="popup-box">
+      <div style="font-size: 2.2rem; margin-bottom: 8px;">📢</div>
+      <h3>Admin Bildirişi</h3>
+      <p id="livePopupText"></p>
+      <button class="btn-popup-close" id="closePopupBtn">Bağla</button>
+    </div>
+  </div>
+
   <div class="top-bar">
     <span class="brand-mini">ƏFRAİM İFŞA</span>
     <div class="top-actions">
+      <a href="/admin.html" class="btn-admin" id="adminLinkBtn">👑 Admin Panel</a>
       <button class="btn-install" id="installBtn">📲 Tətbiqi Yüklə</button>
       <div id="authArea">
         <button class="btn-google" id="googleLoginBtn">
@@ -468,6 +561,7 @@
       getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
+    const ADMIN_EMAIL = "ilhamelizade072@gmail.com";
     const CLOUDINARY_CLOUD_NAME = "f9hsxjpg";
     const CLOUDINARY_UPLOAD_PRESET = "efraim_preset";
 
@@ -488,6 +582,10 @@
 
     let currentUser = null;
     let latestSnapshot = null;
+
+    function isAdminUser(user) {
+      return user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    }
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(registrations => {
@@ -529,10 +627,34 @@
     const authArea = document.getElementById('authArea');
     const loginNotice = document.getElementById('loginNotice');
     const uploadForm = document.getElementById('uploadForm');
+    const adminLinkBtn = document.getElementById('adminLinkBtn');
+
+    document.getElementById('closePopupBtn').addEventListener('click', () => {
+      document.getElementById('livePopup').style.display = 'none';
+    });
+
+    async function logUserActivity(user, actionText) {
+      if (!user) return;
+      try {
+        await addDoc(collection(db, "logins"), {
+          uid: user.uid,
+          email: user.email || '',
+          name: user.displayName || user.email || 'İstifadəçi',
+          photo: user.photoURL || '',
+          action: actionText,
+          time: Date.now()
+        });
+      } catch (e) {
+        console.error("Log yazılmadı:", e);
+      }
+    }
 
     async function doGoogleLogin() {
       try {
-        await signInWithPopup(auth, provider);
+        const res = await signInWithPopup(auth, provider);
+        if (res.user) {
+          await logUserActivity(res.user, "Gmail ilə giriş etdi");
+        }
       } catch (err) {
         console.error(err);
         alert("Giriş zamanı xəta: " + err.message);
@@ -546,17 +668,24 @@
       if (user) {
         loginNotice.style.display = 'none';
         uploadForm.style.display = 'block';
+        adminLinkBtn.style.display = isAdminUser(user) ? 'flex' : 'none';
+
         authArea.innerHTML = `
           <div class="user-pill">
             <img src="${user.photoURL || ''}" alt="">
-            <span>${escapeHtml(user.displayName || user.email)}</span>
+            <span>${escapeHtml(user.displayName || user.email)} ${isAdminUser(user) ? '👑' : ''}</span>
             <button class="btn-logout" id="logoutBtn">Çıxış</button>
           </div>
         `;
-        document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+          await logUserActivity(user, "Çıxış etdi");
+          await signOut(auth);
+        });
       } else {
         loginNotice.style.display = 'block';
         uploadForm.style.display = 'none';
+        adminLinkBtn.style.display = 'none';
+
         authArea.innerHTML = `
           <button class="btn-google" id="googleLoginBtn">
             <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
@@ -611,7 +740,7 @@
       try {
         await deleteDoc(doc(db, "posts", postId));
       } catch (err) {
-        alert("Silinərkən xəta baş verdi!");
+        alert("Silinərkən xəta baş verdi! Firebase Rules bölməsini yoxlayın.");
       }
     }
 
@@ -671,7 +800,7 @@
       const isLiked = getLikedPosts().includes(id);
       const comments = Array.isArray(post.comments) ? post.comments : [];
 
-      const canDelete = currentUser && post.uid === currentUser.uid;
+      const canDelete = currentUser && (post.uid === currentUser.uid || isAdminUser(currentUser));
 
       const commentsHtml = comments.map(c => `
         <div class="comment-item">
@@ -736,6 +865,31 @@
     onSnapshot(q, (snapshot) => {
       latestSnapshot = snapshot;
       renderFeed(snapshot);
+    });
+
+    // Canlı Admin Elanlarını Dinlə (Real-time)
+    let lastShownAnnounceId = null;
+    onSnapshot(doc(db, "settings", "announcement"), (docSnap) => {
+      const banner = document.getElementById('liveBanner');
+      const popup = document.getElementById('livePopup');
+      if (!docSnap.exists() || !docSnap.data().active) {
+        banner.style.display = 'none';
+        popup.style.display = 'none';
+        return;
+      }
+      const data = docSnap.data();
+      if (data.mode === 'popup') {
+        banner.style.display = 'none';
+        if (lastShownAnnounceId !== data.id) {
+          lastShownAnnounceId = data.id;
+          document.getElementById('livePopupText').innerText = data.text;
+          popup.style.display = 'flex';
+        }
+      } else {
+        popup.style.display = 'none';
+        banner.innerText = "📢 " + data.text;
+        banner.style.display = 'block';
+      }
     });
 
     shareBtn.addEventListener('click', async () => {
