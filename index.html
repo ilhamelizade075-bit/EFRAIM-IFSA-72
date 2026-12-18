@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="ƏFRAİM İFŞA">
   <title>ƏFRAİM İFŞA — Şəkil & Video Platforması</title>
 
-  <link rel="manifest" href="/manifest.json?v=2">
-  <link rel="icon" type="image/png" href="https://res.cloudinary.com/f9hsxjpg/image/upload/v1797600383/p5ghdlw86nyxouhmhop1.png">
-  <link rel="apple-touch-icon" href="https://res.cloudinary.com/f9hsxjpg/image/upload/v1797600383/p5ghdlw86nyxouhmhop1.png">
+  <link rel="manifest" href="/manifest.json?v=3">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="apple-touch-icon" href="/icon.png">
 
   <style>
     * {
@@ -496,7 +496,7 @@
         }
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=2').catch(err => console.log('SW xətası:', err));
+        navigator.serviceWorker.register('/sw.js?v=3').catch(err => console.log('SW xətası:', err));
       });
     }
 
@@ -522,7 +522,7 @@
           deferredPrompt = null;
         }
       } else {
-        alert("📲 Tətbiq artıq quraşdırılıb və ya brauzeriniz birbaşa quraşdırmanı bloklayıb:\n\n• Kompüterdə (Chrome/Edge): Ünvan sətrinin sağ küncündəki 'Quraşdır (Install)' işarəsinə klikləyin.\n• Telefonda (Safari/Chrome): Menyudan 'Əsas ekrana əlavə et' (Add to Home Screen) seçin.");
+        alert("📲 Tətbiqi quraşdırmaq üçün:\n\n• Kompüterdə (Chrome/Edge): Ünvan sətrinin sağ küncündəki 'Quraşdır (Install)' işarəsinə klikləyin.\n• iPhone-da (Safari): Aşağıdakı 'Paylaş' düyməsinə basıb 'Ana Ekrana Ekle' seçin.\n• Android-də (Chrome): Sağ yuxarıdakı 3 nöqtədən 'Əsas ekrana əlavə et' (Install app) seçin.");
       }
     });
 
