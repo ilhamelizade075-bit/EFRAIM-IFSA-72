@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
   <title>ƏFRAİM İFŞA — Şəkil & Video Platforması</title>
+
+  <!-- Tətbiq kimi yükləmə (PWA Manifest) -->
+  <link rel="manifest" id="manifest-placeholder">
+
   <style>
     * {
       box-sizing: border-box;
@@ -16,7 +21,7 @@
       min-height: 100vh;
       background: radial-gradient(circle at top left, #1e1b4b, #0f172a 50%, #090d16 100%);
       color: #f8fafc;
-      padding: 30px 15px;
+      padding: 20px 15px 40px 15px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -32,15 +37,97 @@
       z-index: -1;
       opacity: 0.45;
     }
-    body::before {
-      background: #6366f1;
-      top: -80px;
-      left: -80px;
+    body::before { background: #6366f1; top: -80px; left: -80px; }
+    body::after { background: #ec4899; bottom: -80px; right: -80px; }
+
+    /* Yuxarı Naviqasiya Paneli */
+    .top-bar {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 10px 16px;
+      margin-bottom: 24px;
     }
-    body::after {
-      background: #ec4899;
-      bottom: -80px;
-      right: -80px;
+
+    .brand-mini {
+      font-weight: 800;
+      font-size: 1.05rem;
+      background: linear-gradient(90deg, #818cf8, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-install {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      transition: transform 0.15s;
+    }
+    .btn-install:hover { transform: scale(1.04); }
+
+    .btn-google {
+      background: #ffffff;
+      color: #1e293b;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .btn-google:hover { opacity: 0.92; transform: scale(1.03); }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+    }
+    .user-pill img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
     }
 
     .container {
@@ -50,7 +137,7 @@
 
     header {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     header h1 {
@@ -59,7 +146,6 @@
       background: linear-gradient(90deg, #818cf8, #f472b6);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      letter-spacing: 0.5px;
     }
 
     header p {
@@ -71,7 +157,6 @@
     .upload-card {
       background: rgba(30, 41, 59, 0.65);
       backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 20px;
       padding: 24px;
@@ -79,9 +164,17 @@
       margin-bottom: 30px;
     }
 
+    .login-notice {
+      text-align: center;
+      padding: 16px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px dashed rgba(129, 140, 248, 0.4);
+      border-radius: 14px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
     .input-group {
-      display: flex;
-      gap: 10px;
       margin-bottom: 14px;
     }
 
@@ -94,12 +187,8 @@
       color: #fff;
       font-size: 0.95rem;
       outline: none;
-      transition: border 0.2s;
     }
-
-    input[type="text"]:focus {
-      border-color: #818cf8;
-    }
+    input[type="text"]:focus { border-color: #818cf8; }
 
     .file-drop {
       display: flex;
@@ -114,27 +203,14 @@
       transition: all 0.25s ease;
       text-align: center;
     }
-
     .file-drop:hover {
       border-color: #818cf8;
       background: rgba(99, 102, 241, 0.1);
     }
+    .file-drop span { font-size: 0.95rem; color: #cbd5e1; font-weight: 500; }
+    .file-drop small { color: #64748b; margin-top: 4px; font-size: 0.8rem; }
 
-    .file-drop span {
-      font-size: 0.95rem;
-      color: #cbd5e1;
-      font-weight: 500;
-    }
-
-    .file-drop small {
-      color: #64748b;
-      margin-top: 4px;
-      font-size: 0.8rem;
-    }
-
-    #fileInput {
-      display: none;
-    }
+    #fileInput { display: none; }
 
     #previewBox {
       margin-top: 14px;
@@ -161,19 +237,9 @@
       font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.15s, opacity 0.2s;
       box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
     }
-
-    .btn-share:hover {
-      opacity: 0.95;
-      transform: translateY(-1px);
-    }
-
-    .btn-share:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    .btn-share:disabled { opacity: 0.5; cursor: not-allowed; }
 
     #status {
       text-align: center;
@@ -229,18 +295,12 @@
       justify-content: center;
       font-weight: bold;
       font-size: 0.9rem;
+      overflow: hidden;
     }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    .post-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .post-time {
-      font-size: 0.78rem;
-      color: #64748b;
-    }
+    .post-actions { display: flex; align-items: center; gap: 12px; }
+    .post-time { font-size: 0.78rem; color: #64748b; }
 
     .btn-delete {
       background: rgba(239, 68, 68, 0.15);
@@ -251,14 +311,8 @@
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
-
-    .btn-delete:hover {
-      background: #ef4444;
-      color: #fff;
-      transform: scale(1.05);
-    }
+    .btn-delete:hover { background: #ef4444; color: #fff; }
 
     .post-media img, .post-media video {
       width: 100%;
@@ -275,7 +329,6 @@
       line-height: 1.45;
     }
 
-    /* Bəyənmə və Şərh Paneli */
     .interaction-bar {
       padding: 10px 18px;
       display: flex;
@@ -297,27 +350,15 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
-
-    .btn-like:hover {
-      background: rgba(244, 63, 94, 0.28);
-      transform: scale(1.04);
-    }
-
     .btn-like.liked {
       background: #e11d48;
       color: #fff;
       border-color: #e11d48;
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.4);
     }
 
-    .comment-count-badge {
-      font-size: 0.85rem;
-      color: #94a3b8;
-    }
+    .comment-count-badge { font-size: 0.85rem; color: #94a3b8; }
 
-    /* Şərhlər Bölməsi */
     .comments-section {
       padding: 12px 18px 16px 18px;
       background: rgba(15, 23, 42, 0.35);
@@ -339,25 +380,12 @@
       border-radius: 10px;
       font-size: 0.87rem;
       line-height: 1.4;
-      border: 1px solid rgba(255, 255, 255, 0.05);
     }
 
-    .comment-author {
-      font-weight: 700;
-      color: #a5b4fc;
-      margin-right: 6px;
-    }
+    .comment-author { font-weight: 700; color: #a5b4fc; margin-right: 6px; }
+    .comment-text { color: #e2e8f0; word-break: break-word; }
 
-    .comment-text {
-      color: #e2e8f0;
-      word-break: break-word;
-    }
-
-    .comment-form {
-      display: flex;
-      gap: 8px;
-    }
-
+    .comment-form { display: flex; gap: 8px; }
     .comment-input {
       flex: 1;
       background: rgba(15, 23, 42, 0.85);
@@ -368,11 +396,6 @@
       font-size: 0.88rem;
       outline: none;
     }
-
-    .comment-input:focus {
-      border-color: #818cf8;
-    }
-
     .btn-comment-send {
       background: linear-gradient(135deg, #6366f1, #8b5cf6);
       color: #fff;
@@ -382,15 +405,24 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    .btn-comment-send:hover {
-      opacity: 0.9;
     }
   </style>
 </head>
 <body>
+
+  <!-- Yuxarı Sağ Menyu: Proqram Yüklə & Google Giriş -->
+  <div class="top-bar">
+    <span class="brand-mini">ƏFRAİM İFŞA</span>
+    <div class="top-actions">
+      <button class="btn-install" id="installBtn">📲 Tətbiqi Yüklə</button>
+      <div id="authArea">
+        <button class="btn-google" id="googleLoginBtn">
+          <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Gmail ilə Giriş
+        </button>
+      </div>
+    </div>
+  </div>
 
   <div class="container">
     <header>
@@ -398,22 +430,27 @@
       <p>Şəkil və videolarını paylaş, hər kəs görsün</p>
     </header>
 
-    <div class="upload-card">
-      <div class="input-group">
-        <input type="text" id="username" placeholder="Adınız (məs: Əli)" style="max-width: 160px;">
-        <input type="text" id="caption" placeholder="Nə paylaşmaq istəyirsiniz?">
+    <div class="upload-card" id="uploadSection">
+      <div class="login-notice" id="loginNotice">
+        🔒 Paylaşım etmək və şərh yazmaq üçün yuxarı sağdan <b>Gmail ilə Giriş</b> edin.
       </div>
 
-      <label class="file-drop" for="fileInput">
-        <span id="fileLabel">📁 Şəkil və ya Video seçmək üçün bura toxunun</span>
-        <small>MP4, WebM, JPG, PNG dəstəklənir</small>
-      </label>
-      <input type="file" id="fileInput" accept="image/*,video/*">
+      <div id="uploadForm" style="display: none;">
+        <div class="input-group">
+          <input type="text" id="caption" placeholder="Nə paylaşmaq istəyirsiniz?">
+        </div>
 
-      <div id="previewBox"></div>
+        <label class="file-drop" for="fileInput">
+          <span id="fileLabel">📁 Şəkil və ya Video seçmək üçün bura toxunun</span>
+          <small>MP4, WebM, JPG, PNG dəstəklənir</small>
+        </label>
+        <input type="file" id="fileInput" accept="image/*,video/*">
 
-      <button class="btn-share" id="shareBtn">Paylaş</button>
-      <p id="status"></p>
+        <div id="previewBox"></div>
+
+        <button class="btn-share" id="shareBtn">Paylaş</button>
+        <p id="status"></p>
+      </div>
     </div>
 
     <div class="feed" id="feed"></div>
@@ -425,6 +462,9 @@
       getFirestore, collection, addDoc, deleteDoc, doc,
       updateDoc, increment, arrayUnion, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
     const CLOUDINARY_CLOUD_NAME = "f9hsxjpg";
     const CLOUDINARY_UPLOAD_PRESET = "efraim_preset";
@@ -441,26 +481,99 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
 
+    let currentUser = null;
+    let latestSnapshot = null;
+
+    // --- PWA (Proqram kimi yükləmə) ---
+    const manifestObj = {
+      name: "ƏFRAİM İFŞA",
+      short_name: "ƏFRAİM İFŞA",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0f172a",
+      theme_color: "#0f172a",
+      icons: [{
+        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236366f1'/><text x='50' y='67' font-size='52' font-weight='bold' text-anchor='middle' fill='white'>Ə</text></svg>",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+    document.getElementById('manifest-placeholder').href = URL.createObjectURL(manifestBlob);
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert("📲 Tətbiq kimi quraşdırmaq üçün:\n\n• Kompüterdə (Chrome/Edge): Ünvan sətrinin sağındakı 'Quraşdır (Install)' işarəsinə klikləyin.\n• Telefonda (Chrome/Safari): Menyudan (⋮ və ya Paylaş) 'Əsas ekrana əlavə et' (Add to Home Screen) seçin.");
+      }
+    });
+
+    // --- Google Giriş / Çıxış ---
+    const authArea = document.getElementById('authArea');
+    const loginNotice = document.getElementById('loginNotice');
+    const uploadForm = document.getElementById('uploadForm');
+
+    async function doGoogleLogin() {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error(err);
+        alert("Giriş zamanı xəta: " + err.message);
+      }
+    }
+
+    document.getElementById('googleLoginBtn')?.addEventListener('click', doGoogleLogin);
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        loginNotice.style.display = 'none';
+        uploadForm.style.display = 'block';
+        authArea.innerHTML = `
+          <div class="user-pill">
+            <img src="${user.photoURL || ''}" alt="">
+            <span>${escapeHtml(user.displayName || user.email)}</span>
+            <button class="btn-logout" id="logoutBtn">Çıxış</button>
+          </div>
+        `;
+        document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+      } else {
+        loginNotice.style.display = 'block';
+        uploadForm.style.display = 'none';
+        authArea.innerHTML = `
+          <button class="btn-google" id="googleLoginBtn">
+            <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            Gmail ilə Giriş
+          </button>
+        `;
+        document.getElementById('googleLoginBtn').addEventListener('click', doGoogleLogin);
+      }
+      if (latestSnapshot) renderFeed(latestSnapshot);
+    });
+
+    // --- Fayl Seçimi və Paylaşım ---
     const fileInput = document.getElementById('fileInput');
     const previewBox = document.getElementById('previewBox');
     const fileLabel = document.getElementById('fileLabel');
     const shareBtn = document.getElementById('shareBtn');
     const status = document.getElementById('status');
     const feed = document.getElementById('feed');
-    const usernameInput = document.getElementById('username');
-
-    // İstifadəçi adını yadda saxla ki, hər şərh yazanda təkrar yazmasın
-    if (localStorage.getItem('efraim_user')) {
-      usernameInput.value = localStorage.getItem('efraim_user');
-    }
-    usernameInput.addEventListener('input', () => {
-      localStorage.setItem('efraim_user', usernameInput.value);
-    });
-
     let selectedFile = null;
 
-    // Hansı postları bəyəndiyini brauzerdə yadda saxla
     function getLikedPosts() {
       return JSON.parse(localStorage.getItem('efraim_liked_posts') || '[]');
     }
@@ -471,7 +584,6 @@
       localStorage.setItem('efraim_liked_posts', JSON.stringify(list));
     }
 
-    // XSS təhlükəsizliyi üçün mətn təmizləmə
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, "&amp;")
@@ -487,12 +599,9 @@
       fileLabel.innerText = `✅ Seçildi: ${selectedFile.name}`;
       const localUrl = URL.createObjectURL(selectedFile);
       previewBox.style.display = 'block';
-
-      if (selectedFile.type.startsWith('video/')) {
-        previewBox.innerHTML = `<video src="${localUrl}" controls muted></video>`;
-      } else {
-        previewBox.innerHTML = `<img src="${localUrl}" alt="Önizləmə">`;
-      }
+      previewBox.innerHTML = selectedFile.type.startsWith('video/')
+        ? `<video src="${localUrl}" controls muted></video>`
+        : `<img src="${localUrl}" alt="Önizləmə">`;
     });
 
     async function handleDelete(postId) {
@@ -500,17 +609,14 @@
       try {
         await deleteDoc(doc(db, "posts", postId));
       } catch (err) {
-        console.error(err);
         alert("Silinərkən xəta baş verdi!");
       }
     }
 
-    // Bəyənmə (Like) funksiyası
     async function handleLike(postId) {
       const likedList = getLikedPosts();
       const alreadyLiked = likedList.includes(postId);
       const postRef = doc(db, "posts", postId);
-
       try {
         if (alreadyLiked) {
           setPostLiked(postId, false);
@@ -519,31 +625,28 @@
           setPostLiked(postId, true);
           await updateDoc(postRef, { likes: increment(1) });
         }
-      } catch (err) {
-        console.error("Like xətası:", err);
-      }
+      } catch (err) { console.error(err); }
     }
 
-    // Şərh əlavə etmə funksiyası
     async function handleAddComment(postId, inputEl) {
+      if (!currentUser) {
+        alert("Şərh yazmaq üçün əvvəlcə Gmail ilə giriş edin!");
+        return;
+      }
       const text = inputEl.value.trim();
       if (!text) return;
 
-      const author = usernameInput.value.trim() || "İstifadəçi";
       inputEl.disabled = true;
-
       try {
-        const postRef = doc(db, "posts", postId);
-        await updateDoc(postRef, {
+        await updateDoc(doc(db, "posts", postId), {
           comments: arrayUnion({
-            author,
+            author: currentUser.displayName || currentUser.email,
             text,
             createdAt: Date.now()
           })
         });
         inputEl.value = "";
       } catch (err) {
-        console.error("Şərh xətası:", err);
         alert("Şərh göndərilmədi!");
       } finally {
         inputEl.disabled = false;
@@ -553,6 +656,10 @@
 
     function renderPost(post, id) {
       const initial = (post.author || "İ")[0].toUpperCase();
+      const avatarHtml = post.authorPhoto
+        ? `<img src="${post.authorPhoto}" alt="">`
+        : escapeHtml(initial);
+
       const timeStr = new Date(post.createdAt).toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' });
       const mediaHtml = post.type === 'video'
         ? `<video src="${post.url}" controls></video>`
@@ -561,6 +668,9 @@
       const likesCount = Math.max(0, post.likes || 0);
       const isLiked = getLikedPosts().includes(id);
       const comments = Array.isArray(post.comments) ? post.comments : [];
+
+      // Yalnız postun öz sahibi silə bilsin
+      const canDelete = currentUser && post.uid === currentUser.uid;
 
       const commentsHtml = comments.map(c => `
         <div class="comment-item">
@@ -574,12 +684,12 @@
       card.innerHTML = `
         <div class="post-header">
           <div class="user-badge">
-            <div class="avatar">${escapeHtml(initial)}</div>
-            <span>${escapeHtml(post.author || "Anonim")}</span>
+            <div class="avatar">${avatarHtml}</div>
+            <span>${escapeHtml(post.author || "İstifadəçi")}</span>
           </div>
           <div class="post-actions">
             <span class="post-time">${timeStr}</span>
-            <button class="btn-delete" title="Paylaşımı sil">🗑️ Sil</button>
+            ${canDelete ? `<button class="btn-delete" title="Paylaşımı sil">🗑️ Sil</button>` : ''}
           </div>
         </div>
         <div class="post-media">${mediaHtml}</div>
@@ -595,13 +705,15 @@
         <div class="comments-section">
           ${comments.length > 0 ? `<div class="comments-list">${commentsHtml}</div>` : ''}
           <div class="comment-form">
-            <input type="text" class="comment-input" placeholder="Şərh yazın...">
+            <input type="text" class="comment-input" placeholder="${currentUser ? 'Şərh yazın...' : 'Şərh üçün Gmail ilə giriş edin'}">
             <button class="btn-comment-send">Göndər</button>
           </div>
         </div>
       `;
 
-      card.querySelector('.btn-delete').addEventListener('click', () => handleDelete(id));
+      if (canDelete) {
+        card.querySelector('.btn-delete').addEventListener('click', () => handleDelete(id));
+      }
       card.querySelector('.btn-like').addEventListener('click', () => handleLike(id));
 
       const commentInput = card.querySelector('.comment-input');
@@ -614,20 +726,27 @@
       return card;
     }
 
-    // Real vaxtda bütün paylaşımları, bəyənmələri və şərhləri dinlə
-    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
-    onSnapshot(q, (snapshot) => {
+    function renderFeed(snapshot) {
       feed.innerHTML = '';
       snapshot.forEach(docSnap => feed.appendChild(renderPost(docSnap.data(), docSnap.id)));
+    }
+
+    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      latestSnapshot = snapshot;
+      renderFeed(snapshot);
     });
 
     shareBtn.addEventListener('click', async () => {
+      if (!currentUser) {
+        alert("Paylaşım etmək üçün əvvəlcə Gmail ilə giriş edin!");
+        return;
+      }
       if (!selectedFile) {
         status.innerText = "⚠️ Zəhmət olmasa əvvəlcə şəkil və ya video seçin!";
         return;
       }
 
-      const author = usernameInput.value.trim() || "İstifadəçi";
       const caption = document.getElementById('caption').value.trim();
       const isVideo = selectedFile.type.startsWith('video/');
 
@@ -647,7 +766,9 @@
         if (!data.secure_url) throw new Error(data.error?.message || "Cloudinary xətası");
 
         await addDoc(collection(db, "posts"), {
-          author,
+          uid: currentUser.uid,
+          author: currentUser.displayName || currentUser.email,
+          authorPhoto: currentUser.photoURL || "",
           caption,
           url: data.secure_url,
           type: isVideo ? 'video' : 'image',
@@ -663,7 +784,6 @@
         previewBox.style.display = 'none';
         fileLabel.innerText = "📁 Şəkil və ya Video seçmək üçün bura toxunun";
       } catch (err) {
-        console.error(err);
         status.innerText = "❌ Xəta: " + err.message;
       } finally {
         shareBtn.disabled = false;
