@@ -4,10 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ƏFRAİM İFŞA">
   <title>ƏFRAİM İFŞA — Şəkil & Video Platforması</title>
 
-  <!-- Tətbiq kimi yükləmə (PWA Manifest) -->
-  <link rel="manifest" id="manifest-placeholder">
+  <!-- Real PWA Manifest və İkon -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1042/1042339.png">
 
   <style>
     * {
@@ -487,22 +491,12 @@
     let currentUser = null;
     let latestSnapshot = null;
 
-    // --- PWA (Proqram kimi yükləmə) ---
-    const manifestObj = {
-      name: "ƏFRAİM İFŞA",
-      short_name: "ƏFRAİM İFŞA",
-      start_url: ".",
-      display: "standalone",
-      background_color: "#0f172a",
-      theme_color: "#0f172a",
-      icons: [{
-        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236366f1'/><text x='50' y='67' font-size='52' font-weight='bold' text-anchor='middle' fill='white'>Ə</text></svg>",
-        sizes: "192x192",
-        type: "image/svg+xml"
-      }]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-    document.getElementById('manifest-placeholder').href = URL.createObjectURL(manifestBlob);
+    // --- Service Worker Qeydiyyatı (1 Kliklə PWA Quraşdırma üçün) ---
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW xətası:', err));
+      });
+    }
 
     let deferredPrompt = null;
     const installBtn = document.getElementById('installBtn');
@@ -510,15 +504,23 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
+      installBtn.style.display = 'flex';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
     });
 
     installBtn.addEventListener('click', async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredPrompt = null;
+        }
       } else {
-        alert("📲 Tətbiq kimi quraşdırmaq üçün:\n\n• Kompüterdə (Chrome/Edge): Ünvan sətrinin sağındakı 'Quraşdır (Install)' işarəsinə klikləyin.\n• Telefonda (Chrome/Safari): Menyudan (⋮ və ya Paylaş) 'Əsas ekrana əlavə et' (Add to Home Screen) seçin.");
+        alert("📲 Tətbiq artıq quraşdırılıb və ya brauzeriniz birbaşa quraşdırmanı bloklayıb:\n\n• Kompüterdə (Chrome/Edge): Ünvan sətrinin sağ küncündəki 'Quraşdır (Install)' işarəsinə klikləyin.\n• Telefonda (Safari/Chrome): Menyudan 'Əsas ekrana əlavə et' (Add to Home Screen) seçin.");
       }
     });
 
@@ -669,7 +671,6 @@
       const isLiked = getLikedPosts().includes(id);
       const comments = Array.isArray(post.comments) ? post.comments : [];
 
-      // Yalnız postun öz sahibi silə bilsin
       const canDelete = currentUser && post.uid === currentUser.uid;
 
       const commentsHtml = comments.map(c => `
