@@ -10,13 +10,13 @@
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "/logo.png",
+      "src": "https://res.cloudinary.com/f9hsxjpg/image/upload/v1797600383/p5ghdlw86nyxouhmhop1.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/logo.png",
+      "src": "https://res.cloudinary.com/f9hsxjpg/image/upload/v1797600383/p5ghdlw86nyxouhmhop1.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
